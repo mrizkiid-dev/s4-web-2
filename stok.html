@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SITTA UT - Stok Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app" class="container">
+        <p><a href="index.html">← Kembali ke Menu Utama</a></p>
+        <h2>Manajemen Stok Bahan Ajar UT Daerah</h2>
+        <hr>
+
+        <div class="card-filter">
+            <h3>Filter & Urutkan Data</h3>
+            <div class="form-group">
+                <label>UT-Daerah:</label>
+                <select v-model="filterUpbjj">
+                    <option value="">-- Semua UT Daerah --</option>
+                    <option v-for="item in upbjjList" :value="item">{{ item }}</option>
+                </select>
+            </div>
+
+            <div class="form-group" v-if="filterUpbjj">
+                <label>Kategori Mata Kuliah:</label>
+                <select v-model="filterKategori">
+                    <option value="">-- Semua Kategori --</option>
+                    <option v-for="item in kategoriList" :value="item">{{ item }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Kondisi Stok Reorder:</label>
+                <select v-model="filterReorder">
+                    <option value="">-- Semua Kondisi --</option>
+                    <option value="critical">Stok &lt; Safety Stock ATAU Stok = 0</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Urutkan Berdasarkan:</label>
+                <select v-model="sortBy">
+                    <option value="judul">Judul Mata Kuliah</option>
+                    <option value="qty">Jumlah Stok</option>
+                    <option value="harga">Harga</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="padding-top: 22px;">
+                <button class="btn btn-reset" @click="resetFilter">Reset Filter</button>
+            </div>
+        </div>
+
+        <div class="card-form">
+            <h3>Tambah Data Bahan Ajar Baru</h3>
+            <form @submit.prevent="tambahStok">
+                <div class="form-group">
+                    <label>Kode MK:</label>
+                    <input type="text" v-model="formBaru.kode">
+                    <span class="error-msg" v-if="errors.kode">{{ errors.kode }}</span>
+                </div>
+                <div class="form-group">
+                    <label>Judul MK:</label>
+                    <input type="text" v-model="formBaru.judul">
+                    <span class="error-msg" v-if="errors.judul">{{ errors.judul }}</span>
+                </div>
+                <div class="form-group">
+                    <label>Kategori:</label>
+                    <select v-model="formBaru.kategori">
+                        <option value="">-- Pilih --</option>
+                        <option v-for="item in kategoriList" :value="item">{{ item }}</option>
+                    </select>
+                    <span class="error-msg" v-if="errors.kategori">{{ errors.kategori }}</span>
+                </div>
+                <div class="form-group">
+                    <label>UT Daerah:</label>
+                    <select v-model="formBaru.upbjj">
+                        <option value="">-- Pilih --</option>
+                        <option v-for="item in upbjjList" :value="item">{{ item }}</option>
+                    </select>
+                    <span class="error-msg" v-if="errors.upbjj">{{ errors.upbjj }}</span>
+                </div>
+                <div class="form-group">
+                    <label>Rak:</label>
+                    <input type="text" v-model="formBaru.lokasiRak">
+                </div>
+                <div class="form-group">
+                    <label>Harga (Rp):</label>
+                    <input type="number" v-model.number="formBaru.harga">
+                </div>
+                <div class="form-group">
+                    <label>Qty:</label>
+                    <input type="number" v-model.number="formBaru.qty">
+                </div>
+                <div class="form-group">
+                    <label>Safety Qty:</label>
+                    <input type="number" v-model.number="formBaru.safety">
+                </div>
+                <div class="form-group" style="padding-top: 22px;">
+                    <button type="submit" class="btn">Simpan Bahan Ajar</button>
+                </div>
+            </form>
+        </div>
+
+        <p>Menampilkan <strong>{{ filteredStok.length }}</strong> item bahan ajar.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode & Judul</th>
+                    <th>Kategori</th>
+                    <th>UT Daerah</th>
+                    <th>Lokasi Rak</th>
+                    <th>Stok / Safety</th>
+                    <th>Harga</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(item, index) in filteredStok" :key="item.kode">
+                    <td>
+                        <span v-text="item.kode"></span><br>
+                        <strong>{{ item.judul }}</strong>
+                    </td>
+                    <td>{{ item.kategori }}</td>
+                    <td>{{ item.upbjj }}</td>
+                    <td>{{ item.lokasiRak }}</td>
+                    <td>
+                        <input type="number" v-model.number="item.qty" style="width: 50px;"> / {{ item.safety }}
+                    </td>
+                    <td>Rp {{ item.harga.toLocaleString() }}</td>
+                    <td>
+                        <span v-if="item.qty == 0" class="badge bg-kosong">Kosong</span>
+                        <span v-else-if="item.qty < item.safety" class="badge bg-menipis">Menipis</span>
+                        <span v-else class="badge bg-aman">Aman</span>
+                    </td>
+                    <td v-html="item.catatanHTML || '-'"></td>
+                    <td>
+                        <button class="btn-reset" @click="hapusItem(item.kode)" style="padding: 3px 8px; font-size:12px; cursor:pointer;">Hapus</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="js/stok-app.js"></script>
+</body>
+</html>

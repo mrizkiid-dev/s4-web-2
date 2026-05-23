@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SITTA UT - Tracking Delivery Order</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app" class="container">
+        <p><a href="index.html">← Kembali ke Menu Utama</a></p>
+        <h2>Tracking & Input Delivery Order (DO)</h2>
+        <hr>
+
+        <div class="card-form">
+            <h3>Buat Surat Pengiriman DO Baru</h3>
+            <form @submit.prevent="buatDO">
+                <div class="form-group">
+                    <label>Nomor DO (Otomatis):</label>
+                    <input type="text" :value="nextDoNumber" disabled style="background: #ddd; font-weight: bold;">
+                </div>
+                <div class="form-group">
+                    <label>NIM Mahasiswa:</label>
+                    <input type="text" v-model="formDO.nim" placeholder="Contoh: 041234567">
+                </div>
+                <div class="form-group">
+                    <label>Nama Penerima:</label>
+                    <input type="text" v-model="formDO.nama" placeholder="Nama Mahasiswa">
+                </div>
+                <div class="form-group">
+                    <label>Ekspedisi:</label>
+                    <select v-model="formDO.ekspedisi">
+                        <option value="">-- Pilih Ekspedisi --</option>
+                        <option v-for="exp in pengirimanList" :value="exp.nama">{{ exp.nama }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Paket Bahan Ajar:</label>
+                    <select v-model="formDO.paketKode">
+                        <option value="">-- Pilih Paket --</option>
+                        <option v-for="p in paket" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+                    </select>
+                </div>
+
+                <div class="info-box" v-if="detailPaketDipilih">
+                    <h4>Informasi Detail Isi Paket:</h4>
+                    <p>Daftar Mata Kuliah: <strong>{{ detailPaketDipilih.isi.join(', ') }}</strong></p>
+                    <p>Total Harga Buku: <strong>Rp {{ detailPaketDipilih.harga.toLocaleString() }}</strong></p>
+                </div>
+
+                <div class="form-group" style="margin-top:15px; display:block;">
+                    <button type="submit" class="btn">Generate & Simpan DO</button>
+                </div>
+            </form>
+        </div>
+
+        <h3>Daftar Pengiriman DO Terdaftar</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>No DO</th>
+                    <th>NIM / Nama</th>
+                    <th>Ekspedisi</th>
+                    <th>Paket</th>
+                    <th>Tanggal Kirim</th>
+                    <th>Total Biaya</th>
+                    <th>Aksi Pelacakan</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(detail, noDO) in tracking" :key="noDO">
+                    <td><strong>{{ noDO }}</strong></td>
+                    <td>{{ detail.nim }}<br>{{ detail.nama }}</td>
+                    <td>{{ detail.ekspedisi }}</td>
+                    <td>{{ detail.paket }}</td>
+                    <td>{{ detail.tanggalKirim }}</td>
+                    <td>Rp {{ detail.total.toLocaleString() }}</td>
+                    <td>
+                        <button class="btn" @click="lihatDetailPerjalanan(noDO, detail)" style="padding: 5px 10px; margin:0; font-size: 12px;">
+                            Lacak Posisi
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box" v-if="selectedDO" style="margin-top: 30px; background: #fffde7; border-left-color: #f57f17;">
+            <h3>Detail Perjalanan Logistik: {{ selectedDO }}</h3>
+            <ul>
+                <li v-for="log in dataLogistik" style="margin-bottom: 8px;">
+                    <small>{{ log.waktu }}</small> — <strong>{{ log.keterangan }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 20px;
+    background-color: #f5f7fa;
+    color: #333;
+}
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.text-center { text-align: center; }
+.menu-nav { margin: 30px 0; }
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #0056b3;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    margin: 10px;
+    transition: background 0.2s;
+    border: none;
+    cursor: pointer;
+}
+.btn:hover { background-color: #004085; }
+.btn-reset { background-color: #6c757d; }
+.btn-reset:hover { background-color: #5a6268; }
+
+/* Filter & Form Styles */
+.card-filter, .card-form {
+    background: #eef2f7;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+.form-group {
+    margin-bottom: 12px;
+    display: inline-block;
+    margin-right: 15px;
+    vertical-align: top;
+}
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+.form-group select, .form-group input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    min-width: 180px;
+}
+
+/* Table Styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+th { background-color: #f2f2f2; }
+tr:hover { background-color: #f9f9f9; }
+
+/* Status Labels */
+.badge {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    color: white;
+    display: inline-block;
+}
+.bg-aman { background-color: #28a745; }
+.bg-menipis { background-color: #fd7e14; }
+.bg-kosong { background-color: #dc3545; }
+
+/* Error Message */
+.error-msg {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 3px;
+    display: block;
+}
+.info-box {
+    background: #e8f4fd;
+    padding: 15px;
+    border-left: 4px solid #0056b3;
+    margin-top: 10px;
+}
